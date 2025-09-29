@@ -9,21 +9,20 @@ terms of the MIT license. A copy of the license can be found in the file
 #define MIMALLOC_NEW_DELETE_H
 
 // ----------------------------------------------------------------------------
-// This header provides convenient overrides for the new and
-// delete operations in C++.
+// 该头文件为 C++ 中的 new 和 delete 操作提供了便捷的重载实现。
 //
-// This header should be included in only one source file!
+// 该头文件应当只在一个源文件中被包含！
 //
-// On Windows, or when linking dynamically with mimalloc, these
-// can be more performant than the standard new-delete operations.
-// See <https://en.cppreference.com/w/cpp/memory/new/operator_new>
+// 在 Windows 平台上，或在与 mimalloc 动态链接时，这些重载
+// 可能比标准的 new-delete 操作具有更好的性能。
+// 可参见 <https://en.cppreference.com/w/cpp/memory/new/operator_new>
 // ---------------------------------------------------------------------------
 #if defined(__cplusplus)
   #include <new>
   #include <mimalloc.h>
 
   #if defined(_MSC_VER) && defined(_Ret_notnull_) && defined(_Post_writable_byte_size_)
-  // stay consistent with VCRT definitions
+  // 保持与 VCRT 定义一致
   #define mi_decl_new(n)          mi_decl_nodiscard mi_decl_restrict _Ret_notnull_ _Post_writable_byte_size_(n)
   #define mi_decl_new_nothrow(n)  mi_decl_nodiscard mi_decl_restrict _Ret_maybenull_ _Success_(return != NULL) _Post_writable_byte_size_(n)
   #else
