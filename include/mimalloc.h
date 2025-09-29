@@ -8,10 +8,10 @@ terms of the MIT license. A copy of the license can be found in the file
 #ifndef MIMALLOC_H
 #define MIMALLOC_H
 
-#define MI_MALLOC_VERSION 225  // major + 2 digits minor
+#define MI_MALLOC_VERSION 225  // 主版本号 + 两位数次版本号
 
 // ------------------------------------------------------
-// Compiler specific attributes
+// 编译器特定的属性
 // ------------------------------------------------------
 
 #ifdef __cplusplus
@@ -26,7 +26,7 @@ terms of the MIT license. A copy of the license can be found in the file
 
 #if defined(__cplusplus) && (__cplusplus >= 201703)
   #define mi_decl_nodiscard    [[nodiscard]]
-#elif (defined(__GNUC__) && (__GNUC__ >= 4)) || defined(__clang__)  // includes clang, icc, and clang-cl
+#elif (defined(__GNUC__) && (__GNUC__ >= 4)) || defined(__clang__)  // 包括 clang、icc 以及 clang-cl
   #define mi_decl_nodiscard    __attribute__((warn_unused_result))
 #elif defined(_HAS_NODISCARD)
   #define mi_decl_nodiscard    _NODISCARD
@@ -59,13 +59,13 @@ terms of the MIT license. A copy of the license can be found in the file
   #define mi_attr_alloc_size(s)
   #define mi_attr_alloc_size2(s1,s2)
   #define mi_attr_alloc_align(p)
-#elif defined(__GNUC__)                 // includes clang and icc
+#elif defined(__GNUC__)                 // 包括 clang 和 icc
   #if defined(MI_SHARED_LIB) && defined(MI_SHARED_LIB_EXPORT)
     #define mi_decl_export              __attribute__((visibility("default")))
   #else
     #define mi_decl_export
   #endif
-  #define mi_cdecl                      // leads to warnings... __attribute__((cdecl))
+  #define mi_cdecl                      // 会导致警告…… __attribute__((cdecl))
   #define mi_decl_restrict
   #define mi_attr_malloc                __attribute__((malloc))
   #if (defined(__clang_major__) && (__clang_major__ < 4)) || (__GNUC__ < 5)
@@ -92,19 +92,19 @@ terms of the MIT license. A copy of the license can be found in the file
 #endif
 
 // ------------------------------------------------------
-// Includes
+// 头文件包含
 // ------------------------------------------------------
 
-#include <stddef.h>     // size_t
-#include <stdbool.h>    // bool
-#include <stdint.h>     // INTPTR_MAX
+#include <stddef.h>     // size_t 类型
+#include <stdbool.h>    // bool 类型
+#include <stdint.h>     // INTPTR_MAX 常量
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 // ------------------------------------------------------
-// Standard malloc interface
+// 标准 malloc 接口
 // ------------------------------------------------------
 
 mi_decl_nodiscard mi_decl_export mi_decl_restrict void* mi_malloc(size_t size)  mi_attr_noexcept mi_attr_malloc mi_attr_alloc_size(1);
@@ -118,7 +118,7 @@ mi_decl_nodiscard mi_decl_export mi_decl_restrict char* mi_strndup(const char* s
 mi_decl_nodiscard mi_decl_export mi_decl_restrict char* mi_realpath(const char* fname, char* resolved_name) mi_attr_noexcept mi_attr_malloc;
 
 // ------------------------------------------------------
-// Extended functionality
+// 扩展功能
 // ------------------------------------------------------
 #define MI_SMALL_WSIZE_MAX  (128)
 #define MI_SMALL_SIZE_MAX   (MI_SMALL_WSIZE_MAX*sizeof(void*))
@@ -136,7 +136,7 @@ mi_decl_nodiscard mi_decl_export size_t mi_good_size(size_t size)     mi_attr_no
 
 
 // ------------------------------------------------------
-// Internals
+// 内部接口
 // ------------------------------------------------------
 
 typedef void (mi_cdecl mi_deferred_free_fun)(bool force, unsigned long long heartbeat, void* arg);
@@ -152,7 +152,7 @@ mi_decl_export void mi_collect(bool force)    mi_attr_noexcept;
 mi_decl_export int  mi_version(void)          mi_attr_noexcept;
 mi_decl_export void mi_stats_reset(void)      mi_attr_noexcept;
 mi_decl_export void mi_stats_merge(void)      mi_attr_noexcept;
-mi_decl_export void mi_stats_print(void* out) mi_attr_noexcept;  // backward compatibility: `out` is ignored and should be NULL
+mi_decl_export void mi_stats_print(void* out) mi_attr_noexcept;  // 为保持向后兼容：`out` 会被忽略，应传入 NULL
 mi_decl_export void mi_stats_print_out(mi_output_fun* out, void* arg) mi_attr_noexcept;
 mi_decl_export void mi_thread_stats_print_out(mi_output_fun* out, void* arg) mi_attr_noexcept;
 mi_decl_export void mi_options_print(void)    mi_attr_noexcept;
@@ -162,7 +162,7 @@ mi_decl_export void mi_process_info(size_t* elapsed_msecs, size_t* user_msecs, s
                                     size_t* current_commit, size_t* peak_commit, size_t* page_faults) mi_attr_noexcept;
 
 
-// Generally do not use the following as these are usually called automatically
+// 一般无需调用以下接口，因为它们通常会被自动调用
 mi_decl_export void mi_process_init(void)     mi_attr_noexcept;
 mi_decl_export void mi_cdecl mi_process_done(void) mi_attr_noexcept;
 mi_decl_export void mi_thread_init(void)      mi_attr_noexcept;
@@ -170,9 +170,9 @@ mi_decl_export void mi_thread_done(void)      mi_attr_noexcept;
 
 
 // -------------------------------------------------------------------------------------
-// Aligned allocation
-// Note that `alignment` always follows `size` for consistency with unaligned
-// allocation, but unfortunately this differs from `posix_memalign` and `aligned_alloc`.
+// 对齐分配
+// 请注意，为了与非对齐分配保持一致，参数 `alignment` 总是在 `size`
+// 之后，但遗憾的是这与 `posix_memalign` 和 `aligned_alloc` 的参数顺序不同。
 // -------------------------------------------------------------------------------------
 
 mi_decl_nodiscard mi_decl_export mi_decl_restrict void* mi_malloc_aligned(size_t size, size_t alignment) mi_attr_noexcept mi_attr_malloc mi_attr_alloc_size(1) mi_attr_alloc_align(2);
@@ -186,7 +186,7 @@ mi_decl_nodiscard mi_decl_export void* mi_realloc_aligned_at(void* p, size_t new
 
 
 // -------------------------------------------------------------------------------------
-// Heaps: first-class, but can only allocate from the same thread that created it.
+// 堆：作为一等对象，但只能由创建它的线程进行分配。
 // -------------------------------------------------------------------------------------
 
 struct mi_heap_s;
@@ -225,10 +225,10 @@ mi_decl_nodiscard mi_decl_export void* mi_heap_realloc_aligned_at(mi_heap_t* hea
 
 
 // --------------------------------------------------------------------------------
-// Zero initialized re-allocation.
-// Only valid on memory that was originally allocated with zero initialization too.
-// e.g. `mi_calloc`, `mi_zalloc`, `mi_zalloc_aligned` etc.
-// see <https://github.com/microsoft/mimalloc/issues/63#issuecomment-508272992>
+// 零初始化内存的重新分配。
+// 仅对最初通过零初始化方式分配的内存有效，
+// 例如 `mi_calloc`、`mi_zalloc`、`mi_zalloc_aligned` 等。
+// 参见 <https://github.com/microsoft/mimalloc/issues/63#issuecomment-508272992>
 // --------------------------------------------------------------------------------
 
 mi_decl_nodiscard mi_decl_export void* mi_rezalloc(void* p, size_t newsize)                mi_attr_noexcept mi_attr_alloc_size(2);
@@ -249,29 +249,29 @@ mi_decl_nodiscard mi_decl_export void* mi_heap_recalloc_aligned_at(mi_heap_t* he
 
 
 // ------------------------------------------------------
-// Analysis
+// 统计分析
 // ------------------------------------------------------
 
 mi_decl_export bool mi_heap_contains_block(mi_heap_t* heap, const void* p);
 mi_decl_export bool mi_heap_check_owned(mi_heap_t* heap, const void* p);
 mi_decl_export bool mi_check_owned(const void* p);
 
-// An area of heap space contains blocks of a single size.
+// 堆中的一个区域仅包含单一大小的块。
 typedef struct mi_heap_area_s {
-  void*  blocks;      // start of the area containing heap blocks
-  size_t reserved;    // bytes reserved for this area (virtual)
-  size_t committed;   // current available bytes for this area
-  size_t used;        // number of allocated blocks
-  size_t block_size;  // size in bytes of each block
-  size_t full_block_size; // size in bytes of a full block including padding and metadata.
-  int    heap_tag;    // heap tag associated with this area
+  void*  blocks;      // 包含堆块的区域起始地址
+  size_t reserved;    // 为该区域保留的字节数（虚拟）
+  size_t committed;   // 该区域当前可用的字节数
+  size_t used;        // 已分配的块数量
+  size_t block_size;  // 每个块的字节大小
+  size_t full_block_size; // 包含填充和元数据的完整块字节大小
+  int    heap_tag;    // 与该区域关联的堆标签
 } mi_heap_area_t;
 
 typedef bool (mi_cdecl mi_block_visit_fun)(const mi_heap_t* heap, const mi_heap_area_t* area, void* block, size_t block_size, void* arg);
 
 mi_decl_export bool mi_heap_visit_blocks(const mi_heap_t* heap, bool visit_blocks, mi_block_visit_fun* visitor, void* arg);
 
-// Experimental
+// 实验性功能
 mi_decl_nodiscard mi_decl_export bool mi_is_in_heap_region(const void* p) mi_attr_noexcept;
 mi_decl_nodiscard mi_decl_export bool mi_is_redirected(void) mi_attr_noexcept;
 
@@ -284,7 +284,7 @@ mi_decl_export bool  mi_manage_os_memory(void* start, size_t size, bool is_commi
 mi_decl_export void  mi_debug_show_arenas(void) mi_attr_noexcept;
 mi_decl_export void  mi_arenas_print(void) mi_attr_noexcept;
 
-// Experimental: heaps associated with specific memory arena's
+// 实验性功能：与特定内存 arena 关联的堆
 typedef int mi_arena_id_t;
 mi_decl_export void* mi_arena_area(mi_arena_id_t arena_id, size_t* size);
 mi_decl_export int   mi_reserve_huge_os_pages_at_ex(size_t pages, int numa_node, size_t timeout_msecs, bool exclusive, mi_arena_id_t* arena_id) mi_attr_noexcept;
@@ -292,44 +292,44 @@ mi_decl_export int   mi_reserve_os_memory_ex(size_t size, bool commit, bool allo
 mi_decl_export bool  mi_manage_os_memory_ex(void* start, size_t size, bool is_committed, bool is_large, bool is_zero, int numa_node, bool exclusive, mi_arena_id_t* arena_id) mi_attr_noexcept;
 
 #if MI_MALLOC_VERSION >= 182
-// Create a heap that only allocates in the specified arena
+// 创建只在指定 arena 中分配内存的堆
 mi_decl_nodiscard mi_decl_export mi_heap_t* mi_heap_new_in_arena(mi_arena_id_t arena_id);
 #endif
 
 
-// Experimental: allow sub-processes whose memory areas stay separated (and no reclamation between them)
-// Used for example for separate interpreters in one process.
+// 实验性功能：允许子进程保持各自独立的内存区域（彼此之间不回收）。
+// 例如可用于同一进程中的独立解释器。
 typedef void* mi_subproc_id_t;
 mi_decl_export mi_subproc_id_t mi_subproc_main(void);
 mi_decl_export mi_subproc_id_t mi_subproc_new(void);
 mi_decl_export void mi_subproc_delete(mi_subproc_id_t subproc);
-mi_decl_export void mi_subproc_add_current_thread(mi_subproc_id_t subproc); // this should be called right after a thread is created (and no allocation has taken place yet)
+mi_decl_export void mi_subproc_add_current_thread(mi_subproc_id_t subproc); // 应在线程创建后立即调用（且尚未进行任何分配）
 
-// Experimental: visit abandoned heap areas (that are not owned by a specific heap)
+// 实验性功能：访问被遗弃的堆区域（不再归某个具体堆所有）
 mi_decl_export bool mi_abandoned_visit_blocks(mi_subproc_id_t subproc_id, int heap_tag, bool visit_blocks, mi_block_visit_fun* visitor, void* arg);
 
-// Experimental: objects followed by a guard page.
-// A sample rate of 0 disables guarded objects, while 1 uses a guard page for every object.
-// A seed of 0 uses a random start point. Only objects within the size bound are eligable for guard pages.
+// 实验性功能：在对象之后附加保护页。
+// 采样率为 0 时禁用保护对象，为 1 时为每个对象分配一页保护页。
+// 种子值为 0 时使用随机起点。只有在大小范围内的对象才有资格使用保护页。
 mi_decl_export void mi_heap_guarded_set_sample_rate(mi_heap_t* heap, size_t sample_rate, size_t seed);
 mi_decl_export void mi_heap_guarded_set_size_bound(mi_heap_t* heap, size_t min, size_t max);
 
-// Experimental: communicate that the thread is part of a threadpool
+// 实验性功能：告知该线程属于线程池的一部分
 mi_decl_export void mi_thread_set_in_threadpool(void) mi_attr_noexcept;
 
-// Experimental: create a new heap with a specified heap tag. Set `allow_destroy` to false to allow the thread
-// to reclaim abandoned memory (with a compatible heap_tag and arena_id) but in that case `mi_heap_destroy` will
-// fall back to `mi_heap_delete`.
+// 实验性功能：使用指定的堆标签创建新的堆。将 `allow_destroy` 设为 false 时，线程可以回收
+// 兼容的 heap_tag 和 arena_id 的遗弃内存，但在这种情况下 `mi_heap_destroy`
+// 会回退为 `mi_heap_delete`。
 mi_decl_nodiscard mi_decl_export mi_heap_t* mi_heap_new_ex(int heap_tag, bool allow_destroy, mi_arena_id_t arena_id);
 
-// deprecated
+// 已弃用
 mi_decl_export int mi_reserve_huge_os_pages(size_t pages, double max_secs, size_t* pages_reserved) mi_attr_noexcept;
 mi_decl_export void mi_collect_reduce(size_t target_thread_owned) mi_attr_noexcept;
 
 
 
 // ------------------------------------------------------
-// Convenience
+// 便捷接口
 // ------------------------------------------------------
 
 #define mi_malloc_tp(tp)                ((tp*)mi_malloc(sizeof(tp)))
@@ -348,51 +348,51 @@ mi_decl_export void mi_collect_reduce(size_t target_thread_owned) mi_attr_noexce
 
 
 // ------------------------------------------------------
-// Options
+// 选项
 // ------------------------------------------------------
 
 typedef enum mi_option_e {
-  // stable options
-  mi_option_show_errors,                // print error messages
-  mi_option_show_stats,                 // print statistics on termination
-  mi_option_verbose,                    // print verbose messages
-  // advanced options
-  mi_option_eager_commit,               // eager commit segments? (after `eager_commit_delay` segments) (=1)
-  mi_option_arena_eager_commit,         // eager commit arenas? Use 2 to enable just on overcommit systems (=2)
-  mi_option_purge_decommits,            // should a memory purge decommit? (=1). Set to 0 to use memory reset on a purge (instead of decommit)
-  mi_option_allow_large_os_pages,       // allow large (2 or 4 MiB) OS pages, implies eager commit. If false, also disables THP for the process.
-  mi_option_reserve_huge_os_pages,      // reserve N huge OS pages (1GiB pages) at startup
-  mi_option_reserve_huge_os_pages_at,   // reserve huge OS pages at a specific NUMA node
-  mi_option_reserve_os_memory,          // reserve specified amount of OS memory in an arena at startup (internally, this value is in KiB; use `mi_option_get_size`)
+  // 稳定选项
+  mi_option_show_errors,                // 输出错误信息
+  mi_option_show_stats,                 // 程序结束时打印统计信息
+  mi_option_verbose,                    // 输出详细信息
+  // 高级选项
+  mi_option_eager_commit,               // 是否积极提交段？（在 `eager_commit_delay` 个段之后）（默认 1）
+  mi_option_arena_eager_commit,         // 是否积极提交 arena？使用 2 可仅在支持过量提交的系统上启用（默认 2）
+  mi_option_purge_decommits,            // 清理内存时是否执行 decommit？（默认 1）。设为 0 可在清理时改为重置内存（而非 decommit）
+  mi_option_allow_large_os_pages,       // 允许使用大型（2 或 4 MiB）OS 页面，意味着启用积极提交。若为 false，还会关闭进程的 THP。
+  mi_option_reserve_huge_os_pages,      // 启动时预留 N 个巨型 OS 页面（1GiB 页面）
+  mi_option_reserve_huge_os_pages_at,   // 在指定 NUMA 节点上预留巨型 OS 页面
+  mi_option_reserve_os_memory,          // 启动时在某个 arena 中预留指定数量的 OS 内存（内部以 KiB 表示；使用 `mi_option_get_size`）
   mi_option_deprecated_segment_cache,
   mi_option_deprecated_page_reset,
-  mi_option_abandoned_page_purge,       // immediately purge delayed purges on thread termination
+  mi_option_abandoned_page_purge,       // 线程终止时立即清理延迟的清理操作
   mi_option_deprecated_segment_reset,
-  mi_option_eager_commit_delay,         // the first N segments per thread are not eagerly committed (but per page in the segment on demand)
-  mi_option_purge_delay,                // memory purging is delayed by N milli seconds; use 0 for immediate purging or -1 for no purging at all. (=10)
-  mi_option_use_numa_nodes,             // 0 = use all available numa nodes, otherwise use at most N nodes.
-  mi_option_disallow_os_alloc,          // 1 = do not use OS memory for allocation (but only programmatically reserved arenas)
-  mi_option_os_tag,                     // tag used for OS logging (macOS only for now) (=100)
-  mi_option_max_errors,                 // issue at most N error messages
-  mi_option_max_warnings,               // issue at most N warning messages
-  mi_option_max_segment_reclaim,        // max. percentage of the abandoned segments can be reclaimed per try (=10%)
-  mi_option_destroy_on_exit,            // if set, release all memory on exit; sometimes used for dynamic unloading but can be unsafe
-  mi_option_arena_reserve,              // initial memory size for arena reservation (= 1 GiB on 64-bit) (internally, this value is in KiB; use `mi_option_get_size`)
-  mi_option_arena_purge_mult,           // multiplier for `purge_delay` for the purging delay for arenas (=10)
+  mi_option_eager_commit_delay,         // 每个线程的前 N 个段不会被积极提交（而是按需在段中的页面上提交）
+  mi_option_purge_delay,                // 将内存清理延迟 N 毫秒；设为 0 立即清理，-1 则完全不清理（默认 10）
+  mi_option_use_numa_nodes,             // 0 = 使用所有可用的 NUMA 节点，否则最多使用 N 个节点
+  mi_option_disallow_os_alloc,          // 1 = 不使用 OS 内存进行分配（仅使用编程方式预留的 arena）
+  mi_option_os_tag,                     // 用于 OS 日志记录的标签（目前仅适用于 macOS）（默认 100）
+  mi_option_max_errors,                 // 最多输出 N 条错误信息
+  mi_option_max_warnings,               // 最多输出 N 条警告信息
+  mi_option_max_segment_reclaim,        // 每次尝试可回收的遗弃段最大百分比（默认 10%）
+  mi_option_destroy_on_exit,            // 若设置，退出时释放全部内存；有时用于动态卸载，但可能不安全
+  mi_option_arena_reserve,              // arena 预留的初始内存大小（64 位系统默认 1 GiB）（内部以 KiB 表示；使用 `mi_option_get_size`）
+  mi_option_arena_purge_mult,           // arena 清理延迟的倍数（乘以 `purge_delay`，默认 10）
   mi_option_purge_extend_delay,
-  mi_option_abandoned_reclaim_on_free,  // allow to reclaim an abandoned segment on a free (=1)
-  mi_option_disallow_arena_alloc,       // 1 = do not use arena's for allocation (except if using specific arena id's)
-  mi_option_retry_on_oom,               // retry on out-of-memory for N milli seconds (=400), set to 0 to disable retries. (only on windows)
-  mi_option_visit_abandoned,            // allow visiting heap blocks from abandoned threads (=0)
-  mi_option_guarded_min,                // only used when building with MI_GUARDED: minimal rounded object size for guarded objects (=0)
-  mi_option_guarded_max,                // only used when building with MI_GUARDED: maximal rounded object size for guarded objects (=0)
-  mi_option_guarded_precise,            // disregard minimal alignment requirement to always place guarded blocks exactly in front of a guard page (=0)
-  mi_option_guarded_sample_rate,        // 1 out of N allocations in the min/max range will be guarded (=1000)
-  mi_option_guarded_sample_seed,        // can be set to allow for a (more) deterministic re-execution when a guard page is triggered (=0)
-  mi_option_target_segments_per_thread, // experimental (=0)
-  mi_option_generic_collect,            // collect heaps every N (=10000) generic allocation calls
+  mi_option_abandoned_reclaim_on_free,  // 在释放时允许回收一个遗弃段（默认 1）
+  mi_option_disallow_arena_alloc,       // 1 = 不使用 arena 进行分配（除非使用特定的 arena id）
+  mi_option_retry_on_oom,               // 在内存耗尽时重试 N 毫秒（默认 400），设为 0 禁用重试（仅限 Windows）
+  mi_option_visit_abandoned,            // 允许访问遗弃线程的堆块（默认 0）
+  mi_option_guarded_min,                // 仅在启用 MI_GUARDED 时使用：受保护对象的最小舍入大小（默认 0）
+  mi_option_guarded_max,                // 仅在启用 MI_GUARDED 时使用：受保护对象的最大舍入大小（默认 0）
+  mi_option_guarded_precise,            // 忽略最小对齐要求，使受保护块紧邻保护页（默认 0）
+  mi_option_guarded_sample_rate,        // 在最小/最大范围内的 N 次分配中有 1 次使用保护页（默认 1000）
+  mi_option_guarded_sample_seed,        // 可设置为在触发保护页时实现更确定性的重执行（默认 0）
+  mi_option_target_segments_per_thread, // 实验性功能（默认 0）
+  mi_option_generic_collect,            // 每进行 N（默认 10000）次通用分配调用后收集堆
   _mi_option_last,
-  // legacy option names
+  // 旧的选项名称
   mi_option_large_os_pages = mi_option_allow_large_os_pages,
   mi_option_eager_region_commit = mi_option_arena_eager_commit,
   mi_option_reset_decommits = mi_option_purge_decommits,
@@ -416,9 +416,9 @@ mi_decl_export void mi_option_set_default(mi_option_t option, long value);
 
 
 // -------------------------------------------------------------------------------------------------------
-// "mi" prefixed implementations of various posix, Unix, Windows, and C++ allocation functions.
-// (This can be convenient when providing overrides of these functions as done in `mimalloc-override.h`.)
-// note: we use `mi_cfree` as "checked free" and it checks if the pointer is in our heap before free-ing.
+// 带有 "mi" 前缀的各类 Posix、Unix、Windows 以及 C++ 分配函数实现。
+// （当像 `mimalloc-override.h` 那样提供这些函数的重载时会很方便。）
+// 注意：我们将 `mi_cfree` 作为“检查型 free”，在释放前会检测指针是否属于我们的堆。
 // -------------------------------------------------------------------------------------------------------
 
 mi_decl_export void  mi_cfree(void* p) mi_attr_noexcept;
@@ -447,8 +447,8 @@ mi_decl_export void mi_free_size(void* p, size_t size)                          
 mi_decl_export void mi_free_size_aligned(void* p, size_t size, size_t alignment) mi_attr_noexcept;
 mi_decl_export void mi_free_aligned(void* p, size_t alignment)                   mi_attr_noexcept;
 
-// The `mi_new` wrappers implement C++ semantics on out-of-memory instead of directly returning `NULL`.
-// (and call `std::get_new_handler` and potentially raise a `std::bad_alloc` exception).
+// `mi_new` 包装器在内存耗尽时遵循 C++ 语义，而不是直接返回 `NULL`。
+// （它会调用 `std::get_new_handler`，并可能抛出 `std::bad_alloc` 异常）。
 mi_decl_nodiscard mi_decl_export mi_decl_restrict void* mi_new(size_t size)                   mi_attr_malloc mi_attr_alloc_size(1);
 mi_decl_nodiscard mi_decl_export mi_decl_restrict void* mi_new_aligned(size_t size, size_t alignment) mi_attr_malloc mi_attr_alloc_size(1) mi_attr_alloc_align(2);
 mi_decl_nodiscard mi_decl_export mi_decl_restrict void* mi_new_nothrow(size_t size)           mi_attr_noexcept mi_attr_malloc mi_attr_alloc_size(1);
@@ -465,8 +465,8 @@ mi_decl_nodiscard mi_decl_export mi_decl_restrict void* mi_heap_alloc_new_n(mi_h
 #endif
 
 // ---------------------------------------------------------------------------------------------
-// Implement the C++ std::allocator interface for use in STL containers.
-// (note: see `mimalloc-new-delete.h` for overriding the new/delete operators globally)
+// 实现 C++ 的 std::allocator 接口，以便在 STL 容器中使用。
+// （注意：如需全局重载 new/delete 运算符，请参见 `mimalloc-new-delete.h`）
 // ---------------------------------------------------------------------------------------------
 #ifdef __cplusplus
 
@@ -535,7 +535,7 @@ template<class T1,class T2> bool operator!=(const mi_stl_allocator<T1>& , const 
 
 #include <memory>      // std::shared_ptr
 
-// Common base class for STL allocators in a specific heap
+// 针对特定堆的 STL 分配器公共基类
 template<class T, bool _mi_destroy> struct _mi_heap_stl_allocator_common : public _mi_stl_allocator_common<T> {
   using typename _mi_stl_allocator_common<T>::size_type;
   using typename _mi_stl_allocator_common<T>::value_type;
@@ -573,11 +573,11 @@ private:
   static void heap_destroy(mi_heap_t* hp) { if (hp != NULL) { mi_heap_destroy(hp); } }
 };
 
-// STL allocator allocation in a specific heap
+// 在特定堆中进行 STL 分配器分配
 template<class T> struct mi_heap_stl_allocator : public _mi_heap_stl_allocator_common<T, false> {
   using typename _mi_heap_stl_allocator_common<T, false>::size_type;
-  mi_heap_stl_allocator() : _mi_heap_stl_allocator_common<T, false>() { } // creates fresh heap that is deleted when the destructor is called
-  mi_heap_stl_allocator(mi_heap_t* hp) : _mi_heap_stl_allocator_common<T, false>(hp) { }  // no delete nor destroy on the passed in heap
+  mi_heap_stl_allocator() : _mi_heap_stl_allocator_common<T, false>() { } // 创建新的堆，析构函数调用时删除
+  mi_heap_stl_allocator(mi_heap_t* hp) : _mi_heap_stl_allocator_common<T, false>(hp) { }  // 对传入堆既不删除也不销毁
   template<class U> mi_heap_stl_allocator(const mi_heap_stl_allocator<U>& x) mi_attr_noexcept : _mi_heap_stl_allocator_common<T, false>(x) { }
 
   mi_heap_stl_allocator select_on_container_copy_construction() const { return *this; }
@@ -589,12 +589,12 @@ template<class T1, class T2> bool operator==(const mi_heap_stl_allocator<T1>& x,
 template<class T1, class T2> bool operator!=(const mi_heap_stl_allocator<T1>& x, const mi_heap_stl_allocator<T2>& y) mi_attr_noexcept { return (!x.is_equal(y)); }
 
 
-// STL allocator allocation in a specific heap, where `free` does nothing and
-// the heap is destroyed in one go on destruction -- use with care!
+// 在特定堆中的 STL 分配器分配，其中 `free` 不执行任何操作，
+// 且析构时一次性销毁整个堆 —— 请谨慎使用！
 template<class T> struct mi_heap_destroy_stl_allocator : public _mi_heap_stl_allocator_common<T, true> {
   using typename _mi_heap_stl_allocator_common<T, true>::size_type;
-  mi_heap_destroy_stl_allocator() : _mi_heap_stl_allocator_common<T, true>() { } // creates fresh heap that is destroyed when the destructor is called
-  mi_heap_destroy_stl_allocator(mi_heap_t* hp) : _mi_heap_stl_allocator_common<T, true>(hp) { }  // no delete nor destroy on the passed in heap
+  mi_heap_destroy_stl_allocator() : _mi_heap_stl_allocator_common<T, true>() { } // 创建新的堆，析构函数调用时销毁
+  mi_heap_destroy_stl_allocator(mi_heap_t* hp) : _mi_heap_stl_allocator_common<T, true>(hp) { }  // 对传入堆既不删除也不销毁
   template<class U> mi_heap_destroy_stl_allocator(const mi_heap_destroy_stl_allocator<U>& x) mi_attr_noexcept : _mi_heap_stl_allocator_common<T, true>(x) { }
 
   mi_heap_destroy_stl_allocator select_on_container_copy_construction() const { return *this; }
